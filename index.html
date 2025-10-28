@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROIC Calculator</title>
+</head>
+<body>
+<div class="roic-calculator-wrapper">
+      <style>
+          .roic-calculator-wrapper {
+              font-family: Arial, sans-serif;
+              margin: 0;
+              padding: 20px;
+              background-color: #f5f5f5;
+          }
+          .roic-calculator-wrapper .calculator {
+              background: white;
+              padding: 30px;
+              border-radius: 10px;
+              box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+              max-width: 600px;
+              margin: 0 auto;
+          }
+          .roic-calculator-wrapper h1 {
+              text-align: center;
+              color: #333;
+              margin-bottom: 30px;
+              font-size: 24px;
+          }
+          .roic-calculator-wrapper .input-group {
+              margin-bottom: 20px;
+          }
+          .roic-calculator-wrapper label {
+              display: block;
+              margin-bottom: 5px;
+              font-weight: bold;
+              color: #555;
+          }
+          .roic-calculator-wrapper input[type="range"] {
+              width: 100%;
+              margin-bottom: 5px;
+              -webkit-appearance: none;
+              appearance: none;
+              height: 8px;
+              border-radius: 5px;
+              background: #ddd;
+              outline: none;
+          }
+          .roic-calculator-wrapper input[type="range"]::-webkit-slider-thumb {
+              -webkit-appearance: none;
+              appearance: none;
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              background: #2c5282;
+              cursor: pointer;
+          }
+          .roic-calculator-wrapper input[type="range"]::-moz-range-thumb {
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              background: #2c5282;
+              cursor: pointer;
+              border: none;
+          }
+          .roic-calculator-wrapper .value-display {
+              text-align: right;
+              color: #666;
+              font-size: 14px;
+          }
+          .roic-calculator-wrapper .output {
+              background: #e8f4fd;
+              padding: 20px;
+              border-radius: 5px;
+              margin-top: 30px;
+              text-align: center;
+          }
+          .roic-calculator-wrapper .result {
+              font-size: 24px;
+              font-weight: bold;
+              color: #2c5282;
+          }
+          .roic-calculator-wrapper .comparison {
+              margin-top: 10px;
+              font-size: 16px;
+              color: #666;
+          }
+      </style>
+
+      <div class="calculator">
+          <h1>ROIC Calculator</h1>
+
+          <div class="input-group">
+              <label for="roic-growth">Operating Profit Growth Rate (%):</label>
+              <input type="range" id="roic-growth" min="-10" max="10" step="0.01" value="-0.46">
+              <div class="value-display" id="roic-growthValue">-0.46%</div>
+          </div>
+
+          <div class="input-group">
+              <label for="roic-wacc">WACC:</label>
+              <input type="range" id="roic-wacc" min="0.01" max="0.15" step="0.001" value="0.06">
+              <div class="value-display" id="roic-waccValue">0.060 (6.00%)</div>
+          </div>
+
+          <div class="output">
+              <div class="result" id="roic-result">ROIC: 0.0183 (1.83%)</div>
+              <div class="comparison" id="roic-comparison">ROIC vs WACC: 1.83% < 6.00%</div>
+          </div>
+      </div>
+
+      <script>
+          var OPERATING_PROFIT = 54.999;
+          var ENTERPRISE_VALUE = 1349.850926113;
+          var TAX_RATE = 0.17;
+
+          function calculateROIC() {
+              var growthRate = parseFloat(document.getElementById('roic-growth').value);
+              var wacc = parseFloat(document.getElementById('roic-wacc').value);
+
+              document.getElementById('roic-growthValue').textContent = growthRate.toFixed(2) + '%';
+              document.getElementById('roic-waccValue').textContent = wacc.toFixed(3) + ' (' + (wacc * 100).toFixed(2) + '%)';
+
+              var forwardOperatingProfit = OPERATING_PROFIT * (1 + growthRate / 100);
+              var nopat = forwardOperatingProfit * (1 - TAX_RATE);
+              var roic = nopat / ENTERPRISE_VALUE;
+
+              document.getElementById('roic-result').textContent = 'ROIC: ' + roic.toFixed(4) + ' (' + (roic * 100).toFixed(2) + '%)';
+
+              var comparison = roic > wacc ? '>' : '<';
+              document.getElementById('roic-comparison').textContent = 'ROIC vs WACC: ' + (roic * 100).toFixed(2) + '% ' + comparison + ' ' + (wacc * 100).toFixed(2) + '%';
+          }
+
+          document.getElementById('roic-growth').addEventListener('input', calculateROIC);
+          document.getElementById('roic-wacc').addEventListener('input', calculateROIC);
+          
+          calculateROIC();
+      </script>
+  </div>
+</body>
+</html>
